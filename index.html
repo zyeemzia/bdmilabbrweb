@@ -2210,10 +2210,10 @@ function platformKind(){
 }
 
 const INSTALL_FACE = {
-  ios:     { t: 'Install', i: 'share'   },
-  android: { t: 'Install', i: 'phone'   },
-  windows: { t: 'Install', i: 'desktop' },
-  desktop: { t: 'Install', i: 'desktop' }
+  ios:     { t: 'Add to Home',  i: 'share'   },
+  android: { t: 'Install app',  i: 'phone'   },
+  windows: { t: 'Install on PC', i: 'desktop' },
+  desktop: { t: 'Install app',  i: 'desktop' }
 };
 
 function iosInstallable(){
@@ -2225,6 +2225,7 @@ function paintInstall(){
   const face = INSTALL_FACE[kind] || INSTALL_FACE.desktop;
   $('install-t').textContent = face.t;
   $('install-ico').innerHTML = INSTALL_ICON[face.i];   // constant markup, never user text
+  $('install').title = face.t; $('install').setAttribute('aria-label', face.t);
   $('install').hidden = standalone() || (!_installPrompt && !iosInstallable());
 }
 

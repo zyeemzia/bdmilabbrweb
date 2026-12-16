@@ -13,7 +13,7 @@
  * document on every navigation means a release needs no edit here at all — and if
  * someone does forget to bump CACHE, nothing breaks.
  */
-const CACHE = 'bdmilabbr-v16';
+const CACHE = 'bdmilabbr-v17';
 const SHELL = [
   './',
   './index.html',
@@ -69,17 +69,19 @@ self.addEventListener('fetch', (ev) => {
           if (!res || !res.ok) return null;
           const copy = res.clone();
           const [a, b] = await Promise.all([copy.text(), cached ? cached.clone().text() : Promise.resolve(null)]);
-          if (b !== null && a !== b) {
-            await c.put('./index.html', res.clone());
-            await tellClients({ type: 'sw-update' });   // the page offers a reload
-          } else if (b === null) {
+          if (b === null || a !== b) {
             await c.put('./index.html', res.clone());
           }
           return res;
         } catch (_) { return null; }
       })();
-      // Cached copy wins the race so a cold launch paints immediately.
-      if (cached) { ev.waitUntil(fresh); return cached; }
+      // Network first (so a new version shows on the first load), but never
+      // wait more than 3 s on a bad connection: then the cached copy wins.
+      if (cached) {
+        ev.waitUntil(fresh);
+        const net = await Promise.race([fresh, new Promise((r) => setTimeout(() => r(null), 3000))]);
+        return net || cached;
+      }
       const net = await fresh;
       return net || new Response('<h1>Offline</h1><p>Open this page once while online.</p>',
                                  { headers: { 'Content-Type': 'text/html' }, status: 200 });
