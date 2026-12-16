@@ -2398,8 +2398,9 @@ function isDark(){
 }
 function paintThemeIcon(){
   const dark = isDark(), b = $('theme');
-  b.querySelector('.sun').hidden = !dark;     // sun = "switch to light"
-  b.querySelector('.moon').hidden = dark;     // moon = "switch to dark"
+  // SVG elements have no .hidden property: the attribute is what CSS sees.
+  b.querySelector('.sun').toggleAttribute('hidden', !dark);   // sun = "switch to light"
+  b.querySelector('.moon').toggleAttribute('hidden', dark);   // moon = "switch to dark"
   const l = dark ? 'Switch to light theme' : 'Switch to dark theme';
   b.setAttribute('aria-label', l); b.title = l;
 }
