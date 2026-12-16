@@ -13,7 +13,7 @@
  * document on every navigation means a release needs no edit here at all — and if
  * someone does forget to bump CACHE, nothing breaks.
  */
-const CACHE = 'bdmilabbr-v17';
+const CACHE = 'bdmilabbr-v18';
 const SHELL = [
   './',
   './index.html',
@@ -39,8 +39,15 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n)));
+    const old = names.filter((n) => n !== CACHE);
+    await Promise.all(old.map((n) => caches.delete(n)));
     await self.clients.claim();
+    // Replacing an older version: open tabs are still showing the old page, so
+    // reload them once onto the new one instead of waiting for a second visit.
+    if (old.length) {
+      const cs = await self.clients.matchAll({ type: 'window' });
+      cs.forEach((c) => { try { c.navigate(c.url); } catch (_) {} });
+    }
   })());
 });
 
