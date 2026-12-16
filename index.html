@@ -2157,7 +2157,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   try { noSw = new URLSearchParams(location.search).get('nosw') === '1'; } catch(_){}
   if (noSw) nukeServiceWorker();
   else addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});   // absent on the single-file copy
+    navigator.serviceWorker.register('sw.js?v=17', { updateViaCache: 'none' }).catch(() => {});   // absent on the single-file copy
   });
   navigator.serviceWorker.addEventListener('message', (ev) => {
     if (!ev.data || ev.data.type !== 'sw-update') return;
